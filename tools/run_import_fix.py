@@ -1,10 +1,10 @@
 from pathlib import Path
 import traceback
 
-# 读取补丁脚本，修正一处引号手误后执行；失败时把完整堆栈写成 GitHub annotation。
+# 读取补丁脚本，修正 paste_method 的三引号闭合，再执行；失败时把完整堆栈写成 annotation。
 source = Path(__file__).with_name("fix_import.py")
 code = source.read_text(encoding="utf-8")
-code = code.replace("'' import_text =", "import_text =")
+code = code.replace("\n'' import_text =", "\n'''\nimport_text =")
 try:
     exec(compile(code, str(source), "exec"))
 except Exception:
