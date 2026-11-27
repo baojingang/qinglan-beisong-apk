@@ -1,0 +1,49 @@
+name: Analyze Import Patch
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download source
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o source.tar.gz "https://aka.doubaocdn.com/s/ogUkmXPbT0"
+          tar -xzf source.tar.gz
+          rm source.tar.gz
+
+      - name: Apply import patch
+        shell: bash
+        run: python3 tools/run_import_fix.py
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: stable
+          cache: true
+
+      - name: Install deps
+        run: flutter pub get
+
+      - name: Analyze changed files
+        shell: bash
+        run: |
+          set +e
+          dart analyze lib/core/export/export_service.dart lib/features/import/import_page.dart > analyze.log 2>&1
+          status=$?
+          grep -E "error|Error" analyze.log | head -50 | while IFS= read -r line; do
+            echo "::error::$line"
+          done
+          echo "----- analyze.log -----"
+          cat analyze.log
+          exit $status
