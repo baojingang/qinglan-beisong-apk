@@ -8,18 +8,17 @@ Preparing "Install Android SDK Build-Tools 33.0.1 v.33.0.1".
 Installing Android SDK Build-Tools 33.0.1 in /usr/local/lib/android/sdk/build-tools/33.0.1
 "Install Android SDK Build-Tools 33.0.1 v.33.0.1" complete.
 "Install Android SDK Build-Tools 33.0.1 v.33.0.1" finished.
-lib/features/home/home_page.dart:291:31: Error: The argument type 'DateTime?' can't be assigned to the parameter type 'DateTime' because 'DateTime?' is nullable and 'DateTime' isn't.
- - 'DateTime' is from 'dart:core'.
-        return now.difference(time).inDays <= 7;
-                              ^
-Target kernel_snapshot_program failed: Exception
-
+Font asset "CupertinoIcons.ttf" was tree-shaken, reducing it from 257628 to 848 bytes (99.7% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 13004 bytes (99.2% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+e: file:///home/runner/work/qinglan-beisong-apk/qinglan-beisong-apk/android/app/src/main/kotlin/com/qinglan/beisong_app/MainActivity.kt:74:35 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/runner/work/qinglan-beisong-apk/qinglan-beisong-apk/android/app/src/main/kotlin/com/qinglan/beisong_app/MainActivity.kt:74:35 Not enough information to infer type argument for 'T'.
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':app:compileFlutterBuildRelease'.
-> Process 'command '/opt/hostedtoolcache/flutter/stable-3.24.5-x64/flutter/bin/flutter'' finished with non-zero exit value 1
+Execution failed for task ':app:compileReleaseKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
@@ -27,6 +26,6 @@ Execution failed for task ':app:compileFlutterBuildRelease'.
 > Run with --scan to get full insights.
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 3m 14s
-Running Gradle task 'assembleRelease'...                          195.2s
+BUILD FAILED in 2m 52s
+Running Gradle task 'assembleRelease'...                          172.7s
 Gradle task assembleRelease failed with exit code 1
