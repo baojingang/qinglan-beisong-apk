@@ -12,9 +12,8 @@ import java.io.File
 /**
  * 青岚背书 Android 入口。
  *
- * 关键能力：接收微信 / QQ / 文件管理器通过 SEND、SEND_MULTIPLE、VIEW
- * 分享过来的文本或文件，把 content:// 复制成 cacheDir 下的真实文件，
- * 再通过 MethodChannel 交给 Flutter 导入页。
+ * 接收微信 / QQ / 文件管理器通过 SEND、SEND_MULTIPLE、VIEW 分享的
+ * 文本或文件；content:// 会先复制到 cacheDir，再交给 Flutter。
  */
 class MainActivity : FlutterActivity() {
     private val channelName = "qinglan/share"
@@ -64,14 +63,14 @@ class MainActivity : FlutterActivity() {
                     val text = intent.getStringExtra(Intent.EXTRA_TEXT)
                     if (!text.isNullOrBlank()) pendingText = text
                 } else {
-                    val uri = intent.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri
+                    val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
                     if (uri != null) {
                         copyUri(uri)?.let { path -> pendingFiles.add(path) }
                     }
                 }
             }
             Intent.ACTION_SEND_MULTIPLE -> {
-                val uris = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM) as? ArrayList<Uri>
+                val uris = intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
                 if (uris != null) {
                     for (uri in uris) {
                         copyUri(uri)?.let { path -> pendingFiles.add(path) }
