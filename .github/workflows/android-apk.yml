@@ -50,10 +50,16 @@ jobs:
               )
           except Exception:
               tb = traceback.format_exc()
-              # 把堆栈写成 GitHub annotation，失败时可在 API 里直接读
               print("::error file=tools/fix_import.py::" + tb.replace("\n", "%0A"))
               raise
           PY
+
+      - name: Apply v2 share/account/UI patches
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/fix_v2_escapes.py
+          python3 tools/patch_v2.py
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -109,6 +115,12 @@ jobs:
           print(manifest.read_text(encoding='utf-8')[:1200])
           PY
 
+      - name: Patch Android share intent
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/patch_android_share.py
+
       - name: Patch Android Gradle compatibility
         shell: bash
         run: |
@@ -152,7 +164,7 @@ jobs:
           stext = settings.read_text(encoding='utf-8')
           stext, n = re.subn(
               r"(id\s+['\"]org\.jetbrains\.kotlin\.android['\"]\s+version\s+['\"])[^'\"]+(['\"])",
-              r"\g<1>2.2.0\2",
+              r"\g<1>2.2.0\g<2>",
               stext,
           )
           settings.write_text(stext, encoding='utf-8')
@@ -208,6 +220,8 @@ jobs:
             青岚背书 Android Release APK，可直接下载安装。
             - 包名：com.qinglan.beisong_app
             - 最低版本：Android 8.0
+            - 支持微信/QQ 分享文件直接导入
+            - 可选 QQ 邮箱本机账号，不登录也能用全部离线功能
             - 签名：debug 签名的 release 包，仅个人安装测试
           files: build/app/outputs/flutter-apk/app-release.apk
           make_latest: true
