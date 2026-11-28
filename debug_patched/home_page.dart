@@ -34,7 +34,9 @@ class _HomePageState extends State<HomePage> {
   void dispose() {
     ShareIntentService.revision.removeListener(_onShared);
     super.dispose();
-  }\n\n  @override
+  }
+
+  @override
   void initState() {
     super.initState();
     ShareIntentService.revision.addListener(_onShared);
@@ -379,9 +381,7 @@ class _HomePageState extends State<HomePage> {
       builder: (BuildContext context) => AlertDialog(
         title: const Text("从微信 / QQ 导入"),
         content: const Text(
-          "方法一：在微信/QQ 聊天里长按文件 → 选择「用其他应用打开」→ 选择「青岚背书」。\n\n"
-          "方法二：先把文件保存到手机的「文件管理」，再回到 App → 添加资料 → 从文件导入。\n\n"
-          "支持 TXT、PDF、DOCX；旧版 .doc 请先另存为 .docx。",
+          "在微信/QQ 聊天里长按文件 → 用其他应用打开 → 青岚背书；也可以先保存到文件管理，再添加资料 → 从文件导入。支持 TXT、PDF、DOCX。",
           style: TextStyle(fontSize: 12.5, height: 1.7),
         ),
         actions: <Widget>[

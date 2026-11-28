@@ -76,7 +76,9 @@ class AppRouter {
         path: "/account",
         name: "account",
         builder: (context, state) => const AccountPage(),
-      ),\n\n      GoRoute(
+      ),
+
+      GoRoute(
         path: "/deck/:id",
         name: "deck",
         builder: (context, state) {

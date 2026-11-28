@@ -146,7 +146,9 @@ class _ImportPageState extends State<ImportPage> {
       }
       final String incoming = payload.text?.trim() ?? "";
       if (incoming.isNotEmpty) {
-        _paste.text = _paste.text.trim().isEmpty ? incoming : "${_paste.text.trim()}\n\n$incoming";
+        _paste.text = _paste.text.trim().isEmpty
+            ? incoming
+            : _paste.text.trim() + String.fromCharCode(10) + String.fromCharCode(10) + incoming;
       }
       _errorText = null;
     });
