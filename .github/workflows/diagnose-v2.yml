@@ -10,7 +10,7 @@ on:
       - '.github/workflows/diagnose-v2.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   syntax:
@@ -37,6 +37,21 @@ jobs:
           flutter-version: '3.24.5'
           channel: stable
           cache: true
+
+      - name: Save patched files for inspection
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p debug_patched
+          cp lib/features/home/home_page.dart debug_patched/home_page.dart
+          cp lib/core/router/app_router.dart debug_patched/app_router.dart
+          cp lib/features/import/import_page.dart debug_patched/import_page.dart
+          cp lib/features/account/account_page.dart debug_patched/account_page.dart
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add debug_patched
+          git commit -m "debug: save patched v2 files" || true
+          git push || true
 
       - name: Check Dart syntax with format
         shell: bash
