@@ -288,7 +288,7 @@ class _HomePageState extends State<HomePage> {
       final DateTime now = DateTime.now();
       return _decks.where((Deck deck) {
         final DateTime? time = deck.lastStudiedAt ?? deck.updatedAt;
-        return now.difference(time).inDays <= 7;
+        return time != null && now.difference(time).inDays <= 7;
       }).toList();
     }
     if (_filterIndex == 2) {
