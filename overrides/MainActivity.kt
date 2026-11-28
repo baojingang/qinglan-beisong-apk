@@ -54,6 +54,7 @@ class MainActivity : FlutterActivity() {
         handleIntent(intent, false)
     }
 
+    @Suppress("DEPRECATION")
     private fun handleIntent(intent: Intent?, initial: Boolean) {
         if (intent == null) return
         when (intent.action) {
@@ -63,21 +64,27 @@ class MainActivity : FlutterActivity() {
                     val text = intent.getStringExtra(Intent.EXTRA_TEXT)
                     if (!text.isNullOrBlank()) pendingText = text
                 } else {
-                    @Suppress("DEPRECATION")
-                    val uri = intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
-                    uri?.let { copyUri(it)?.let { path -> pendingFiles.add(path) } }
+                    val uri = intent.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri
+                    if (uri != null) {
+                        copyUri(uri)?.let { path -> pendingFiles.add(path) }
+                    }
                 }
             }
             Intent.ACTION_SEND_MULTIPLE -> {
-                @Suppress("DEPRECATION")
-                val uris = intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
-                uris?.forEach { uri -> copyUri(uri)?.let { path -> pendingFiles.add(path) } }
+                val uris = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM) as? ArrayList<Uri>
+                if (uris != null) {
+                    for (uri in uris) {
+                        copyUri(uri)?.let { path -> pendingFiles.add(path) }
+                    }
+                }
             }
             Intent.ACTION_VIEW -> {
-                intent.data?.let { uri -> copyUri(uri)?.let { path -> pendingFiles.add(path) } }
+                val uri = intent.data
+                if (uri != null) {
+                    copyUri(uri)?.let { path -> pendingFiles.add(path) }
+                }
             }
         }
-
         if (!initial && (pendingFiles.isNotEmpty() || pendingText != null)) {
             channel?.invokeMethod(
                 "sharedFiles",
