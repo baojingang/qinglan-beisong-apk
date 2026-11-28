@@ -1,0 +1,56 @@
+name: Diagnose V2 Dart Syntax
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/patch_v2.py'
+      - 'overrides/**'
+      - '.github/workflows/diagnose-v2.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Flutter source
+        run: |
+          curl -fL --retry 3 -o source.tar.gz "https://aka.doubaocdn.com/s/ogUkmXPbT0"
+          tar -xzf source.tar.gz
+          rm source.tar.gz
+
+      - name: Apply patches
+        run: |
+          python3 tools/run_import_fix.py
+          python3 tools/fix_v2_escapes.py
+          python3 tools/patch_v2.py
+
+      - name: Set up Flutter 3.24.5
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: stable
+          cache: true
+
+      - name: Check Dart syntax with format
+        shell: bash
+        run: |
+          set +e
+          dart format --output=none lib > /tmp/fmt.log 2>&1
+          code=$?
+          tail -n 80 /tmp/fmt.log
+          python3 - <<'PY'
+          from pathlib import Path
+          lines = Path('/tmp/fmt.log').read_text(errors='ignore').splitlines()
+          for line in lines:
+              if 'Could not format' in line or 'line ' in line or 'column ' in line or '.dart:' in line:
+                  msg = line.replace('%', '%25')[:380]
+                  print(f'::error::fmt: {msg}')
+          PY
+          exit $code
